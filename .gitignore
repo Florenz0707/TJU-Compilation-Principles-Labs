@@ -1,0 +1,6 @@
+submit/
+.idea/
+.vscode/
+
+.DS_STORE
+*.pptx

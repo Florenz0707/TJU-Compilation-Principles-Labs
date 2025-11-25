@@ -1,0 +1,8 @@
+Comparing files test1.ref and TEST1.TXT
+FC: no differences encountered
+
+Comparing files test2.ref and TEST2.TXT
+FC: no differences encountered
+
+Comparing files test3.ref and TEST3.TXT
+FC: no differences encountered

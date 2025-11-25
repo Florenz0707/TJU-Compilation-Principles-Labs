@@ -1,0 +1,11 @@
+bin/
+out/
+tests/*.ref
+
+ref/*
+!ref/lex.l
+!ref/parser.y
+!ref/main.c
+!ref/ref.bat
+
+task.md

@@ -1,0 +1,10 @@
+lab5.pdf
+lab5-instruct.pdf
+
+code/example/out/
+code/tests/out/
+
+code/lex.yy.c
+code/parser.tab.c
+code/parser.tab.h
+code/parser.exe
