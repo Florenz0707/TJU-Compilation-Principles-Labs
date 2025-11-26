@@ -1,4 +1,4 @@
-
+@echo off
 setlocal ENABLEDELAYEDEXPANSION
 
 REM Build first

@@ -1,4 +1,5 @@
 #pragma once
+
 #include <string>
 #include <cstdint>
 
@@ -7,10 +8,15 @@ extern int g_action_seq;
 extern std::string g_current_face_symbol;
 
 void set_face_symbol(const std::string &s);
+
 void print_line(const std::string &stack_top, const std::string &face, const std::string &act);
+
 void print_move(const std::string &token_name);
+
 void print_reduction(const std::string &lhs, const std::string &rhs_face);
+
 void print_accept();
+
 void print_error_line();
 
 enum class TokenType : int {
