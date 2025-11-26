@@ -1,105 +1,78 @@
-#pragma once
+#ifndef PARSER_H
+#define PARSER_H
 
-#include "lexer_adapter.h"
-#include <string>
+#include "lexer.h"
 
-class Parser {
-public:
-    explicit Parser(Lexer &lx) : lex(lx) {}
+// Enum for all non-terminal symbols in the grammar
+typedef enum {
+    NT_Program,
+    NT_compUnit,
+    NT_compUnitItem,
+    NT_decl,
+    NT_constDecl,
+    NT_varDecl,
+    NT_var_or_func_suffix, // For top-level ambiguity
+    NT_constDef_list,
+    NT_bType,
+    NT_constDef,
+    NT_constInitVal,
+    NT_varDef_list,
+    NT_varDef,
+    NT_varDefTail,
+    NT_initVal,
+    NT_funcDef,
+    NT_funcType,
+    NT_funcFParams,
+    NT_funcFParam_list,
+    NT_funcFParam,
+    NT_block,
+    NT_blockItem_list,
+    NT_blockItem,
+    NT_stmt,
+    NT_stmt_prime, // For statement-level ambiguity
+    NT_else_clause,
+    NT_exp_opt,
+    NT_exp,
+    NT_cond,
+    NT_lVal,
+    NT_primaryExp,
+    NT_number,
+    NT_unaryExp,
+    NT_unaryOp,
+    NT_funcRParams,
+    NT_funcRParam_list,
+    NT_mulExp,
+    NT_mulExp_prime,
+    NT_addExp,
+    NT_addExp_prime,
+    NT_relExp,
+    NT_relExp_prime,
+    NT_eqExp,
+    NT_eqExp_prime,
+    NT_lAndExp,
+    NT_lAndExp_prime,
+    NT_lOrExp,
+    NT_lOrExp_prime,
+    NT_constExp,
+    NUM_NON_TERMINALS
+} NonTerminal;
 
-    int parse();
+// Type to distinguish between terminal and non-terminal symbols on the stack
+typedef enum {
+    SYMBOL_TERMINAL,
+    SYMBOL_NON_TERMINAL
+} SymbolType;
 
-private:
-    Lexer &lex;
-    bool error_reported = false;
+// A symbol on the parsing stack
+typedef struct {
+    SymbolType type;
+    union {
+        TokenType terminal;
+        NonTerminal non_terminal;
+    } value;
+} Symbol;
 
-    // utilities
-    const Token &LA();
+// Function prototype for the parser
+void parse(const char* source_code);
 
-    bool match(TokenType t);
-
-    void expect(TokenType t);
-
-    void report_error_once();
-
-    // grammar
-    void Program();
-
-    void compUnit();
-
-    void compUnitItem();
-
-    // decl family
-    void constDecl(bool wrap_decl = false);
-
-    void bType(std::string &out_hint);
-
-    void constDef();
-
-    void constInitVal();
-
-    void varDecl(bool wrap_decl = false);
-
-    void varDef();
-
-    void initVal();
-
-    // func
-    void funcDef_after_void_or_type(const std::string &ret_hint);
-
-    void opt_funcFParams();
-
-    void funcFParams();
-
-    void funcFParam();
-
-    // block / stmt
-    void block();
-
-    void opt_block_items();
-
-    void blockItem();
-
-    void stmt();
-
-    void matched();
-
-    void unmatched();
-
-    void opt_exp();
-
-    // exp family
-    void exp();
-
-    void cond();
-
-    void lVal();
-
-    void primaryExp();
-
-    void number();
-
-    void unaryExp();
-
-    void opt_funcRParams();
-
-    void funcRParams();
-
-    void funcRParam();
-
-    void unaryOp();
-
-    void mulExp();
-
-    void addExp();
-
-    void relExp();
-
-    void eqExp();
-
-    void lAndExp();
-
-    void lOrExp();
-
-    void constExp();
-};
+#endif // PARSER_H

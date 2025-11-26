@@ -1,0 +1,90 @@
+// --- LL(1) Transformed Grammar (Factored for decl/funcDef) ---
+
+Program -> compUnit;
+compUnit -> compUnitItem compUnit | $;
+
+// A single top-level item. Factored to resolve 'int' conflict.
+compUnitItem -> 'const' constDecl_rest
+              | 'void' funcDef_rest
+              | 'int' int_lookahead
+              | 'float' bType_decl_rest
+              ;
+
+// After seeing 'int', look at the next token (Ident) and the one after that.
+int_lookahead -> IDENT funcOrVar_lookahead;
+
+// After 'bType Ident', decide if it's a function or variable declaration.
+funcOrVar_lookahead -> '(' funcFParams ')' block // Function definition
+                     | varDef_rest ';'       // Variable declaration
+                     ;
+
+// The rest of a declaration after the type and first identifier.
+varDef_rest -> varDefTail varDef_list;
+
+// The rest of a const declaration.
+constDecl_rest -> bType constDef constDef_list ';';
+
+// The rest of a function definition after 'void' or 'int Ident'.
+funcDef_rest -> Ident '(' funcFParams ')' block;
+
+// A declaration that can only be a variable (e.g., starts with float).
+bType_decl_rest -> varDef varDef_list ';';
+
+// --- Original Rules (some are now merged above) ---
+bType -> 'int' | 'float';
+constDef -> Ident '=' constInitVal;
+constDef_list -> ',' constDef constDef_list | $;
+constInitVal -> constExp;
+
+varDef -> Ident varDef_rest;
+varDef_list -> ',' varDef varDef_list | $;
+varDefTail -> '=' initVal | $;
+initVal -> exp;
+
+funcType -> 'void' | 'int';
+funcFParams -> funcFParam funcFParam_list | $;
+funcFParam_list -> ',' funcFParam funcFParam_list | $;
+funcFParam -> bType Ident;
+
+block -> '{' blockItem_list '}';
+blockItem_list -> blockItem blockItem_list | $;
+blockItem -> decl | stmt; // This itself can be ambiguous, simplified for now.
+
+stmt -> lVal '=' exp ';'
+      | exp? ';'
+      | block
+      | 'if' '(' cond ')' stmt else_clause
+      | 'return' exp_opt ';';
+
+else_clause -> 'else' stmt | $;
+exp_opt -> exp | $;
+
+exp -> addExp;
+cond -> lOrExp;
+lVal -> Ident;
+primaryExp -> '(' exp ')' | lVal | number;
+number -> IntConst | floatConst;
+unaryExp -> primaryExp | Ident '(' funcRParams ')' | unaryOp unaryExp;
+unaryOp -> '+' | '-' | '!';
+funcRParams -> exp funcRParam_list | $;
+funcRParam_list -> ',' exp funcRParam_list | $;
+
+mulExp -> unaryExp mulExp_prime;
+mulExp_prime -> ('*'|'/'|'%') unaryExp mulExp_prime | $;
+
+addExp -> mulExp addExp_prime;
+addExp_prime -> ('+'|'-') mulExp addExp_prime | $;
+
+relExp -> addExp relExp_prime;
+relExp_prime -> ('<'|'>'|'<='|'>=') addExp relExp_prime | $;
+
+eqExp -> relExp eqExp_prime;
+eqExp_prime -> ('=='|'!=') relExp eqExp_prime | $;
+
+lAndExp -> eqExp lAndExp_prime;
+lAndExp_prime -> '&&' eqExp lAndExp_prime | $;
+
+lOrExp -> lAndExp lOrExp_prime;
+lOrExp_prime -> '||' lAndExp lOrExp_prime | $;
+
+constExp -> addExp;

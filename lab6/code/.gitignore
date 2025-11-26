@@ -1,5 +1,6 @@
 bin/
 out/
+tests/*.out
 tests/*.ref
 
 ref/*

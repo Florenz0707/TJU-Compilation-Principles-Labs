@@ -1,24 +1,24 @@
-#pragma once
+#ifndef FIRST_FOLLOW_H
+#define FIRST_FOLLOW_H
 
-#include <vector>
-#include <unordered_set>
-#include "grammar.h"
+#include "parser.h"
+#include <stdbool.h>
 
-struct FirstFollow {
-    // FIRST for nonterminals: set of terminal token ids; epsilon bits
-    std::vector <std::unordered_set<int>> first;
-    std::vector<bool> nullable;
+// The number of terminals to consider for the sets.
+// We'll use 288, which is the highest token value from parser.tab.h + 1.
+#define NUM_TERMINALS 288
 
-    // FOLLOW for nonterminals: set of terminal token ids
-    std::vector <std::unordered_set<int>> follow;
+// Data structures to hold the FIRST and FOLLOW sets.
+// first_sets[NonTerminal][Terminal] is true if Terminal is in FIRST(NonTerminal).
+// follow_sets[NonTerminal][Terminal] is true if Terminal is in FOLLOW(NonTerminal).
+extern bool first_sets[NT_constExp + 1][NUM_TERMINALS];
+extern bool follow_sets[NT_constExp + 1][NUM_TERMINALS];
 
-    void compute(const Grammar &g);
+// Special value for epsilon in the sets.
+// We can't use a real token value, so we'll handle it separately.
+extern bool first_set_has_epsilon[NT_constExp + 1];
 
-    // FIRST of a RHS sequence starting at index k (terminals set + epsilon flag)
-    struct FirstSeq {
-        std::unordered_set<int> terms;
-        bool has_epsilon = false;
-    };
+// Function to compute the FIRST and FOLLOW sets for the grammar.
+void compute_first_and_follow_sets();
 
-    FirstSeq first_of_sequence(const Grammar &g, const std::vector <Symbol> &rhs, size_t k) const;
-};
+#endif // FIRST_FOLLOW_H
