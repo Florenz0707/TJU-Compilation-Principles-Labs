@@ -4,14 +4,14 @@
 
 static Symbol epsilon_body[] = {};
 
-// --- Production Rule Bodies (Final Refactoring for Correctness) ---
+// --- Production Rule Bodies (Final Corrected Version) ---
 
 static Symbol r_program_body[] = {{.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_compUnit}};
 static Symbol r_compUnit_body[] = {{.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_compUnitItem}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_compUnit}};
 
 // compUnitItem is now unambiguous
 static Symbol r_compUnitItem_const_body[] = {{.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_constDecl}};
-static Symbol r_compUnitItem_func_void_body[] = {{.type=SYMBOL_TERMINAL, .value.terminal=KW_VOID}, {.type=SYMBOL_TERMINAL, .value.terminal=IDENT}, {.type=SYMBOL_TERMINAL, .value.terminal=LPAREN}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_funcFParams}, {.type=SYMBOL_TERMINAL, .value.terminal=RPAREN}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_block}};
+static Symbol r_compUnitItem_void_func_body[] = {{.type=SYMBOL_TERMINAL, .value.terminal=KW_VOID}, {.type=SYMBOL_TERMINAL, .value.terminal=IDENT}, {.type=SYMBOL_TERMINAL, .value.terminal=LPAREN}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_funcFParams}, {.type=SYMBOL_TERMINAL, .value.terminal=RPAREN}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_block}};
 static Symbol r_compUnitItem_type_body[] = {{.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_bType}, {.type=SYMBOL_TERMINAL, .value.terminal=IDENT}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_var_or_func_suffix}};
 
 // var_or_func_suffix decides what comes after 'bType IDENT'
@@ -50,17 +50,18 @@ static Symbol r_blockItem_list_body[] = {{.type=SYMBOL_NON_TERMINAL, .value.non_
 static Symbol r_blockItem_decl_body[] = {{.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_decl}};
 static Symbol r_blockItem_stmt_body[] = {{.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_stmt}};
 
-static Symbol r_decl_body[] = {{.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_constDecl}};
+static Symbol r_decl_const_body[] = {{.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_constDecl}};
 static Symbol r_decl_var_body[] = {{.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_varDecl}};
 static Symbol r_varDecl_body[] = {{.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_bType}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_varDef}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_varDef_list}, {.type=SYMBOL_TERMINAL, .value.terminal=SEMI}};
 
 static Symbol r_stmt_ident_body[] = {{.type=SYMBOL_TERMINAL, .value.terminal=IDENT}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_stmt_prime}};
 static Symbol r_stmt_if_body[] = {{.type=SYMBOL_TERMINAL, .value.terminal=KW_IF}, {.type=SYMBOL_TERMINAL, .value.terminal=LPAREN}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_cond}, {.type=SYMBOL_TERMINAL, .value.terminal=RPAREN}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_stmt}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_else_clause}};
 static Symbol r_stmt_return_body[] = {{.type=SYMBOL_TERMINAL, .value.terminal=KW_RETURN}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_exp_opt}, {.type=SYMBOL_TERMINAL, .value.terminal=SEMI}};
-static Symbol r_stmt_exp_body[] = {{.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_exp_opt}, {.type=SYMBOL_TERMINAL, .value.terminal=SEMI}};
+static Symbol r_stmt_empty_body[] = {{.type=SYMBOL_TERMINAL, .value.terminal=SEMI}};
+static Symbol r_stmt_prime_call_body[] = {{.type=SYMBOL_TERMINAL, .value.terminal=LPAREN}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_funcRParams}, {.type=SYMBOL_TERMINAL, .value.terminal=RPAREN}, {.type=SYMBOL_TERMINAL, .value.terminal=SEMI}};
 
 static Symbol r_stmt_prime_assign_body[] = {{.type=SYMBOL_TERMINAL, .value.terminal=ASSIGN}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_exp}, {.type=SYMBOL_TERMINAL, .value.terminal=SEMI}};
-static Symbol r_stmt_prime_exp_body[] = {{.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_addExp_prime}, {.type=SYMBOL_TERMINAL, .value.terminal=SEMI}};
+/* r_stmt_prime_exp_body removed to avoid ambiguity */
 
 static Symbol r_else_clause_body[] = {{.type=SYMBOL_TERMINAL, .value.terminal=KW_ELSE}, {.type=SYMBOL_NON_TERMINAL, .value.non_terminal=NT_stmt}};
 
@@ -121,9 +122,10 @@ static Symbol r_constExp_body[] = {{.type=SYMBOL_NON_TERMINAL, .value.non_termin
 ProductionRule grammar_rules[] = {
     {NT_Program, r_program_body, 1},
     {NT_compUnit, r_compUnit_body, 2}, {NT_compUnit, epsilon_body, 0},
-    {NT_compUnitItem, r_compUnitItem_const_body, 1}, {NT_compUnitItem, r_compUnitItem_func_void_body, 6}, {NT_compUnitItem, r_compUnitItem_type_body, 3},
+    // Corrected rule initialization
+    {NT_compUnitItem, r_compUnitItem_const_body, 1}, {NT_compUnitItem, r_compUnitItem_void_func_body, 6}, {NT_compUnitItem, r_compUnitItem_type_body, 3},
     {NT_var_or_func_suffix, r_var_or_func_suffix_var_body, 3}, {NT_var_or_func_suffix, r_var_or_func_suffix_func_body, 4},
-    {NT_decl, r_decl_body, 1}, {NT_decl, r_decl_var_body, 1},
+    {NT_decl, r_decl_const_body, 1}, {NT_decl, r_decl_var_body, 1},
     {NT_constDecl, r_constDecl_body, 5},
     {NT_varDecl, r_varDecl_body, 4},
     {NT_constDef_list, r_constDef_list_body, 3}, {NT_constDef_list, epsilon_body, 0},
@@ -140,8 +142,8 @@ ProductionRule grammar_rules[] = {
     {NT_block, r_block_body, 3},
     {NT_blockItem_list, r_blockItem_list_body, 2}, {NT_blockItem_list, epsilon_body, 0},
     {NT_blockItem, r_blockItem_decl_body, 1}, {NT_blockItem, r_blockItem_stmt_body, 1},
-    {NT_stmt, r_stmt_ident_body, 2}, {NT_stmt, r_block_body, 1}, {NT_stmt, r_stmt_if_body, 6}, {NT_stmt, r_stmt_return_body, 3}, {NT_stmt, r_stmt_exp_body, 2},
-    {NT_stmt_prime, r_stmt_prime_assign_body, 3}, {NT_stmt_prime, r_stmt_prime_exp_body, 2},
+    {NT_stmt, r_stmt_ident_body, 2}, {NT_stmt, r_block_body, 1}, {NT_stmt, r_stmt_if_body, 6}, {NT_stmt, r_stmt_return_body, 3}, {NT_stmt, r_stmt_empty_body, 1},
+    {NT_stmt_prime, r_stmt_prime_assign_body, 3}, {NT_stmt_prime, r_stmt_prime_call_body, 4},
     {NT_else_clause, r_else_clause_body, 2}, {NT_else_clause, epsilon_body, 0},
     {NT_exp_opt, r_exp_opt_body, 1}, {NT_exp_opt, epsilon_body, 0},
     {NT_exp, r_exp_body, 1},

@@ -4,9 +4,9 @@
 #include <stdbool.h>
 
 // Global storage for the FIRST and FOLLOW sets
-bool first_sets[NT_constExp + 1][NUM_TERMINALS];
-bool follow_sets[NT_constExp + 1][NUM_TERMINALS];
-bool first_set_has_epsilon[NT_constExp + 1];
+bool first_sets[NUM_NON_TERMINALS][NUM_TERMINALS];
+bool follow_sets[NUM_NON_TERMINALS][NUM_TERMINALS];
+bool first_set_has_epsilon[NUM_NON_TERMINALS];
 
 // --- Helper to add to a set, returns true if changed ---
 bool add_to_set(bool set[], int terminal) {

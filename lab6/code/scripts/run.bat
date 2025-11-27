@@ -2,7 +2,7 @@
 setlocal enabledelayedexpansion
 
 REM --- Compilation ---
-echo Compiling parser...
+echo Compiling LL(1) parser (src)...
 gcc -o parser.exe src/main.c src/lexer.c src/parser.c src/grammar.c src/first_follow.c src/state.c -Wno-implicit-function-declaration
 IF %ERRORLEVEL% NEQ 0 (
     echo Compilation failed.
@@ -40,7 +40,7 @@ REM --- Cleanup ---
 echo.
 echo Cleaning up...
 del parser.exe
-REM del %TEST_DIR%\*.out
+REM Keep .out files for inspection
 
 IF !ALL_PASSED! EQU 1 (
     echo.
