@@ -35,8 +35,6 @@ int main(int argc, char *argv[]) {
     }
 
     const char* filepath = argv[1];
-    printf("--- C-- LL(1) Parser ---\n");
-    printf("Parsing file: %s\n", filepath);
 
     char* source_code = read_file(filepath);
     if (source_code == NULL) {

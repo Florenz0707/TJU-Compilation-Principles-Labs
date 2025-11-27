@@ -114,7 +114,7 @@ Token get_next_token() {
         CHECK_ONE_CHAR_OP('}', RBRACE, "}"); CHECK_ONE_CHAR_OP(';', SEMI, ";");
         CHECK_ONE_CHAR_OP(',', COMMA, ",");
 
-        // Unrecognized character: skip (align with reference lex.l behavior)
+        // Unrecognized character: skip it (match reference behavior)
         current_pos++;
         continue;
     }

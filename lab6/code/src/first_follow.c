@@ -58,7 +58,6 @@ void compute_first_sets() {
             }
         }
     }
-    printf("FIRST sets computed.\n");
 }
 
 // --- Function to compute FOLLOW sets ---
@@ -109,7 +108,6 @@ void compute_follow_sets() {
             }
         }
     }
-    printf("FOLLOW sets computed.\n");
 }
 
 void compute_first_and_follow_sets() {
