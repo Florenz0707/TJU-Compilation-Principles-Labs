@@ -46,12 +46,14 @@ void build_parsing_table() {
             for (int j = 0; j < rule.body_length; j++) {
                 Symbol B = rule.body[j];
                 if (B.type == SYMBOL_TERMINAL) {
-                    parsing_table[A][B.value.terminal] = i;
+                    if (parsing_table[A][B.value.terminal] == -1) parsing_table[A][B.value.terminal] = i;
                     all_body_has_epsilon = false;
                     break;
                 } else {
                     for (int k = 0; k < NUM_TERMINALS; k++) {
-                        if (first_sets[B.value.non_terminal][k]) parsing_table[A][k] = i;
+                        if (first_sets[B.value.non_terminal][k]) {
+                            if (parsing_table[A][k] == -1) parsing_table[A][k] = i;
+                        }
                     }
                     if (!first_set_has_epsilon[B.value.non_terminal]) {
                         all_body_has_epsilon = false;
@@ -64,7 +66,9 @@ void build_parsing_table() {
 
         if (first_of_alpha_has_epsilon) {
             for (int j = 0; j < NUM_TERMINALS; j++) {
-                if (follow_sets[A][j]) parsing_table[A][j] = i;
+                if (follow_sets[A][j]) {
+                    if (parsing_table[A][j] == -1) parsing_table[A][j] = i;
+                }
             }
         }
     }
@@ -121,6 +125,13 @@ void parse(const char* source_code) {
                     push(rule.body[j]);
                 }
             } else {
+                // Epsilon fallback: if epsilon in FIRST(top) and lookahead in FOLLOW(top)
+                NonTerminal A = top.value.non_terminal;
+                if (first_set_has_epsilon[A] && follow_sets[A][current_token.type]) {
+                    pop();
+                    print_reduction(-1, non_terminal_to_string(A), "");
+                    continue; // do not consume input
+                }
                 print_error("error");
                 free_token(current_token);
                 return;

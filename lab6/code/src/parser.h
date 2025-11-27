@@ -29,6 +29,8 @@ typedef enum {
     NT_blockItem_list,
     NT_blockItem,
     NT_stmt,
+    NT_matched,
+    NT_unmatched,
     NT_stmt_prime,
     NT_else_clause,
     NT_exp_opt,

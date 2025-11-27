@@ -19,7 +19,7 @@ bool add_to_set(bool set[], int terminal) {
 
 // --- Function to compute FIRST sets ---
 void compute_first_sets() {
-    for (int i = 0; i <= NT_constExp; i++) {
+    for (int i = 0; i < NUM_NON_TERMINALS; i++) {
         for (int j = 0; j < NUM_TERMINALS; j++) first_sets[i][j] = false;
         first_set_has_epsilon[i] = false;
     }
@@ -63,7 +63,7 @@ void compute_first_sets() {
 
 // --- Function to compute FOLLOW sets ---
 void compute_follow_sets() {
-    for (int i = 0; i <= NT_constExp; i++) {
+    for (int i = 0; i < NUM_NON_TERMINALS; i++) {
         for (int j = 0; j < NUM_TERMINALS; j++) follow_sets[i][j] = false;
     }
 

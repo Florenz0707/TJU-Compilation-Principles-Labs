@@ -114,11 +114,9 @@ Token get_next_token() {
         CHECK_ONE_CHAR_OP('}', RBRACE, "}"); CHECK_ONE_CHAR_OP(';', SEMI, ";");
         CHECK_ONE_CHAR_OP(',', COMMA, ",");
 
-        // Unrecognized character
-        Token err_token = make_token(ERROR, &current_char, 1);
-        set_face_symbol(err_token.text);
+        // Unrecognized character: skip (align with reference lex.l behavior)
         current_pos++;
-        return err_token;
+        continue;
     }
     Token eof_token = make_token(END_OF_FILE, "EOF", 3);
     set_face_symbol(eof_token.text);
